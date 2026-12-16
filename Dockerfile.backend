@@ -1,0 +1,27 @@
+# Base build image con SDK .NET 9
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /app
+
+# Copiar archivos csproj y restaurar dependencias
+COPY *.sln .
+COPY src/DevFlow.Domain/*.csproj src/DevFlow.Domain/
+COPY src/DevFlow.Application/*.csproj src/DevFlow.Application/
+COPY src/DevFlow.Infrastructure/*.csproj src/DevFlow.Infrastructure/
+COPY src/DevFlow.Api/*.csproj src/DevFlow.Api/
+
+RUN dotnet restore src/DevFlow.Api/DevFlow.Api.csproj
+
+# Copiar código fuente y compilar
+COPY src/ src/
+WORKDIR /app/src/DevFlow.Api
+RUN dotnet publish -c Release -o /out
+
+# Runtime final liviano en ASP.NET Core 9 Alpine / Linux
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS runtime
+WORKDIR /app
+COPY --from=build /out .
+
+ENV ASPNETCORE_URLS=http://+:5000
+EXPOSE 5000
+
+ENTRYPOINT ["dotnet", "DevFlow.Api.dll"]

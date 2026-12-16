@@ -1,0 +1,50 @@
+name: DevFlow CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  backend-build-test:
+    name: Build & Test Backend (.NET 9)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET SDK 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore DevFlow.sln
+
+      - name: Build Solution
+        run: dotnet build DevFlow.sln --no-restore --configuration Release
+
+      - name: Run Unit Tests
+        run: dotnet test tests/DevFlow.UnitTests/DevFlow.UnitTests.csproj --no-build --configuration Release --verbosity normal
+
+      - name: Run Integration Tests
+        run: dotnet test tests/DevFlow.IntegrationTests/DevFlow.IntegrationTests.csproj --no-build --configuration Release --verbosity normal
+
+  frontend-build:
+    name: Build & Lint Frontend (React + Vite + TypeScript)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Frontend Dependencies
+        working-directory: ./frontend
+        run: npm ci
+
+      - name: Build Production Frontend
+        working-directory: ./frontend
+        run: npm run build

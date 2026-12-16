@@ -1,0 +1,172 @@
+using DevFlow.Application.Interfaces;
+using DevFlow.Infrastructure.Persistence;
+using DevFlow.Infrastructure.Security;
+using DevFlow.Infrastructure.Services;
+using DevFlow.Api.Middleware;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
+using System.Text;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Logging
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole();
+builder.Logging.AddDebug();
+
+// Configuración de PostgreSQL (Local o Supabase) - Se omite si está en entorno de Testing y ya se configuró InMemory
+if (builder.Environment.EnvironmentName != "Testing")
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") 
+        ?? System.Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection") ?? throw new System.InvalidOperationException("Missing DB configuration");
+
+    builder.Services.AddDbContext<DevFlowDbContext>(options =>
+    {
+        options.UseNpgsql(connectionString, npgsqlOptions =>
+        {
+            npgsqlOptions.MigrationsAssembly("DevFlow.Infrastructure");
+            npgsqlOptions.EnableRetryOnFailure(maxRetryCount: 3, maxRetryDelay: TimeSpan.FromSeconds(5), errorCodesToAdd: null);
+        });
+    });
+}
+
+// Inyección de Dependencias
+builder.Services.AddSingleton<IPasswordHasher, PasswordHasher>();
+
+var jwtSecret = builder.Configuration["Jwt:SecretKey"] ?? throw new System.InvalidOperationException("Missing JWT configuration");
+var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "DevFlowApi";
+var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "DevFlowClient";
+
+builder.Services.AddSingleton<IJwtTokenGenerator>(new JwtTokenGenerator(jwtSecret, jwtIssuer, jwtAudience));
+
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IOrganizationService, OrganizationService>();
+builder.Services.AddScoped<IProjectService, ProjectService>();
+builder.Services.AddScoped<ITaskService, TaskService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
+
+// CORS para Frontend React
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("DevFlowCorsPolicy", policy =>
+    {
+        policy.WithOrigins("http://localhost:5173", "http://localhost:3000", "http://127.0.0.1:5173")
+              .AllowAnyHeader()
+              .AllowAnyMethod()
+              .AllowCredentials();
+    });
+});
+
+// Autenticación JWT Bearer
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.RequireHttpsMetadata = false;
+    options.SaveToken = true;
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
+        ValidateIssuer = true,
+        ValidIssuer = jwtIssuer,
+        ValidateAudience = true,
+        ValidAudience = jwtAudience,
+        ValidateLifetime = true,
+        ClockSkew = TimeSpan.FromMinutes(1)
+    };
+});
+
+builder.Services.AddAuthorization();
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+
+// Swagger / OpenAPI con soporte para Token Bearer
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "DevFlow Enterprise Management API",
+        Version = "v1",
+        Description = "API REST empresarial para gestión de proyectos, tableros Kanban, equipos y productividad."
+    });
+
+    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Description = "Encabezado de autorización JWT. Ejemplo: \"Authorization: Bearer {token}\"",
+        Name = "Authorization",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.Http,
+        Scheme = "Bearer"
+    });
+
+    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            Array.Empty<string>()
+        }
+    });
+});
+
+var app = builder.Build();
+
+// Middleware Global de Excepciones
+app.UseMiddleware<ExceptionHandlingMiddleware>();
+
+// Swagger habilitado
+app.UseSwagger();
+app.UseSwaggerUI(c =>
+{
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "DevFlow API v1");
+    c.RoutePrefix = "swagger";
+});
+
+app.UseCors("DevFlowCorsPolicy");
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapControllers();
+
+// Health Check Endpoint
+app.MapGet("/health", () => Results.Ok(new
+{
+    Status = "Healthy",
+    Application = "DevFlow API",
+    Timestamp = DateTime.UtcNow
+}));
+
+// Auto-migración en arranque si la base de datos está accesible
+if (app.Environment.EnvironmentName != "Testing")
+{
+    using var scope = app.Services.CreateScope();
+    var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+    try
+    {
+        var db = scope.ServiceProvider.GetRequiredService<DevFlowDbContext>();
+        logger.LogInformation("Verificando y aplicando migraciones EF Core pendientes...");
+        db.Database.Migrate();
+        logger.LogInformation("Base de datos sincronizada con éxito.");
+    }
+    catch (Exception ex)
+    {
+        logger.LogWarning("No se pudo autoejecutar Migrate en arranque (puede deberse a base de datos apagada u offline): {Message}", ex.Message);
+    }
+}
+
+app.Run();
+
+public partial class Program { }
