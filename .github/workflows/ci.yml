@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 9.0.x
+          dotnet-version: 10.0.x
       - run: dotnet restore DevFlow.sln
       - run: dotnet build DevFlow.sln -c Release --no-restore
       - run: dotnet test DevFlow.sln -c Release --no-build --collect:"XPlat Code Coverage"

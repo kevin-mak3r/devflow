@@ -6,8 +6,8 @@ Este documento describe las principales decisiones de diseño de software y tecn
 
 ## 1. Stack Tecnológico
 
-### ¿Por qué .NET 9 para el Backend?
-- **Rendimiento:** .NET 9 es uno de los frameworks web con mayor rendimiento en los benchmarks de TechEmpower.
+### ¿Por qué .NET 10 LTS para el Backend?
+- El ciclo de soporte prolongado y la compatibilidad verificada con PostgreSQL 17 permiten mantener el mismo SDK en Docker y en CI.
 - **Tipado Fuerte y Escalabilidad:** C# proporciona seguridad en tiempo de compilación y constructores modernos (`records`, *pattern matching*).
 - **Soporte Enterprise:** El ecosistema de Microsoft cuenta con herramientas maduras de inyección de dependencias, telemetría y pruebas automatizadas.
 

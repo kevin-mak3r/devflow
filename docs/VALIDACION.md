@@ -20,8 +20,42 @@ Para probar sin tocar datos personales usa un proyecto Compose y un volumen inde
 - Para PostgreSQL y HTTP reales usa la [colección de Postman](../postman/README.md) sobre una base de prueba.
 - GitHub Actions compila y prueba ambas aplicaciones sin publicar imágenes ni desplegar.
 
-## Evaluación de .NET 10
+## Migración a .NET 10 LTS
 
-El proyecto principal sigue en net9.0. Su [soporte oficial](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core) terminó el 10 de noviembre de 2026. Se recomienda migrar a .NET 10 LTS antes de exponer la aplicación.
+Los seis proyectos usan net10.0. ASP.NET Core y EF Core se alinearon en 10.0.16 con Npgsql.EntityFrameworkCore.PostgreSQL 10.0.0. Swagger sigue usando Swashbuckle. El contenedor Alpine incluye ICU, zonas horarias y las bibliotecas de Kerberos. El SDK de compilación y GitHub Actions usan la misma versión mayor.
 
-En una copia separada se cambió el destino de los seis proyectos a net10.0, se alinearon las referencias Microsoft 9.0.23 a 10.0.16, se usó Npgsql.EntityFrameworkCore.PostgreSQL 10.0.0 y se retiró la referencia directa a Microsoft.AspNetCore.OpenApi para conservar Swashbuckle. Antes de adoptar el cambio hay que validar las migraciones sobre una restauración, revisar los cambios de EF Core y probar el contenedor final, el contrato OpenAPI y la CI con el nuevo SDK.
+La API arrancó sobre una restauración aislada de PostgreSQL 17. Se compararon las 91 filas antes y después, incluida la fila de historial de EF. La migración inicial existente mantuvo su versión original. Sobre otra base vacía EF Core 10 creó 17 tablas, incluido el historial. Swagger enumeró 16 rutas y la colección de Postman pasó 17 comprobaciones sobre 14 solicitudes.
+
+## React y accesibilidad
+
+Vitest y V8 incluyen todos los archivos TS y TSX de src. Con 22 pruebas se obtuvo 79,39 % de líneas, 76,53 % de sentencias, 70,83 % de funciones y 67,41 % de ramas. El script de cobertura exige un mínimo de 70 % de líneas en local y en CI.
+
+En Edge se revisaron inicio de sesión, dashboard, equipo, proyectos, tablero, creación y detalle de tarea, y el tablero a 390 px. Se verificó la apertura con Enter, el cambio de columna sin arrastrar y el cierre con Escape. Las reglas automatizadas WCAG 2.0 y 2.1 A y AA de axe-core no detectaron infracciones en los estados finales revisados. Quedan fuera los lectores de pantalla y la certificación de conformidad.
+
+## Carga sostenida local
+
+El script [load-local.mjs](../scripts/load-local.mjs) crea cinco cuentas temporales en una base de pruebas. Usa solo el puerto 15175 de la máquina local. Ejecuta desde PowerShell en la raíz del repositorio, con Docker iniciado y los secretos locales configurados. Usa un nombre de proyecto nuevo por ejecución para no reutilizar datos previos.
+
+```powershell
+$project = 'devflow-load-' + [guid]::NewGuid().ToString('N').Substring(0,8)
+$previous = $env:DEVFLOW_DATABASE
+try {
+    $env:DEVFLOW_DATABASE = 'devflow_db'
+    $config = (Get-Content docker-compose.yml -Raw).Replace('127.0.0.1:5173:80','127.0.0.1:15175:80').Replace('127.0.0.1:5000:5000','127.0.0.1::5000').Replace('127.0.0.1:5432:5432','127.0.0.1::5432')
+    $config | docker compose --project-directory . -p $project -f - up --build -d --wait
+    if ($LASTEXITCODE) { throw 'No se pudo iniciar el entorno de carga' }
+    # Espera a que la API rechace con 401 la solicitud sin credenciales.
+    for ($i=0; $i -lt 60; $i++) {
+        $code = curl.exe -s -o NUL -w '%{http_code}' http://127.0.0.1:15175/api/organizations
+        if ($code -eq '401') { break }
+        Start-Sleep 2
+    }
+    if ($code -ne '401') { throw 'API no disponible' }
+    node scripts/load-local.mjs
+} finally {
+    $env:DEVFLOW_DATABASE = $previous
+    docker compose -p $project down
+}
+```
+
+El volumen de prueba se conserva. En 180,14 segundos se completaron 3.930 lecturas autenticadas con cero errores y una pausa de 200 ms entre solicitudes por sesión. El registro inicial no se incluye. Se alternaron dashboard, miembros, proyectos y tablero. La mediana fue 13 ms, el percentil 95 fue 56 ms y el percentil 99 fue 155 ms. El resultado mide este equipo local y esta carga de lectura. No estima la capacidad de producción.

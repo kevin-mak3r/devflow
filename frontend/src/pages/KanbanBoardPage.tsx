@@ -1,3 +1,4 @@
+import { TaskDialog } from '../components/TaskDialog';
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { api } from '../services/api';
@@ -100,9 +101,12 @@ export const KanbanBoardPage: React.FC = () => {
     e.preventDefault();
   };
 
-  const handleDrop = async (e: React.DragEvent, targetColumnId: string) => {
+  const handleDrop = (e: React.DragEvent, targetColumnId: string) => {
     e.preventDefault();
-    const taskId = e.dataTransfer.getData('text/plain');
+    return moveTask(e.dataTransfer.getData('text/plain'), targetColumnId);
+  };
+
+  const moveTask = async (taskId: string, targetColumnId: string) => {
     if (!taskId) return;
 
     // Optimistic UI update
@@ -132,6 +136,7 @@ export const KanbanBoardPage: React.FC = () => {
       await api.patch(`/tasks/${taskId}`, {
         columnId: targetColumnId,
       });
+      if (activeTaskId === taskId) fetchTaskDetail(taskId);
       fetchBoard();
     } catch (err) {
       console.error('Error updating task column:', err);
@@ -257,7 +262,7 @@ export const KanbanBoardPage: React.FC = () => {
             key={column.id}
             onDragOver={handleDragOver}
             onDrop={(e) => handleDrop(e, column.id)}
-            className="w-80 shrink-0 bg-slate-900/70 border border-slate-800/80 rounded-xl flex flex-col max-h-full shadow-lg"
+            className="w-72 xl:w-80 shrink-0 bg-slate-900/70 border border-slate-800/80 rounded-xl flex flex-col max-h-full shadow-lg"
           >
             {/* Column Header */}
             <div className="p-3.5 border-b border-slate-800/80 flex items-center justify-between">
@@ -292,9 +297,17 @@ export const KanbanBoardPage: React.FC = () => {
                 <div
                   key={task.id}
                   draggable
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={e => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleOpenTask(task.id);
+                    }
+                  }}
                   onDragStart={(e) => handleDragStart(e, task.id)}
                   onClick={() => handleOpenTask(task.id)}
-                  className="bg-slate-850 hover:bg-slate-800 border border-slate-750/70 hover:border-indigo-500/50 rounded-lg p-3.5 shadow-sm transition-all cursor-pointer select-none group"
+                  className="bg-slate-800/60 hover:bg-slate-800 border border-slate-700/70 hover:border-indigo-500/50 rounded-lg p-3.5 shadow-sm transition-all cursor-pointer select-none group"
                 >
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-[11px] font-mono font-bold text-indigo-300">
@@ -307,7 +320,7 @@ export const KanbanBoardPage: React.FC = () => {
                     {task.title}
                   </h4>
 
-                  <div className="mt-3 pt-2.5 border-t border-slate-750 flex items-center justify-between text-[11px] text-slate-400">
+                  <div className="mt-3 pt-2.5 border-t border-slate-700 flex items-center justify-between text-[11px] text-slate-400">
                     <div className="flex items-center gap-3">
                       {task.subtasksCount > 0 && (
                         <div className="flex items-center gap-1 text-[10px]">
@@ -334,7 +347,7 @@ export const KanbanBoardPage: React.FC = () => {
               ))}
 
               {column.tasks.length === 0 && (
-                <div className="h-24 border border-dashed border-slate-800 rounded-lg flex items-center justify-center text-[11px] text-slate-600">
+                <div className="h-24 border border-dashed border-slate-800 rounded-lg flex items-center justify-center text-[11px] text-slate-400">
                   Arrastra una tarea aquí
                 </div>
               )}
@@ -345,7 +358,7 @@ export const KanbanBoardPage: React.FC = () => {
 
       {/* Modal: Crear Nueva Tarea */}
       {isCreateTaskOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <TaskDialog title="Nueva tarea" onDismiss={() => setIsCreateTaskOpen(false)}>
           <div className="bg-slate-900 border border-slate-800 rounded-xl max-w-md w-full p-6 shadow-2xl">
             <h3 className="text-lg font-bold text-white mb-1">Nueva Tarea Kanban</h3>
             <p className="text-xs text-slate-400 mb-5">
@@ -431,12 +444,12 @@ export const KanbanBoardPage: React.FC = () => {
               </div>
             </form>
           </div>
-        </div>
+        </TaskDialog>
       )}
 
       {/* Drawer Lateral: Detalle de Tarea */}
       {activeTaskId && activeTaskDetail && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs">
+        <TaskDialog title="Detalle de tarea" drawer onDismiss={() => { setActiveTaskId(null); setActiveTaskDetail(null); }}>
           <div className="w-full max-w-xl bg-slate-900 border-l border-slate-800 h-full flex flex-col justify-between shadow-2xl p-6 overflow-y-auto">
             <div>
               {/* Header */}
@@ -455,7 +468,7 @@ export const KanbanBoardPage: React.FC = () => {
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
-                  <button
+                  <button aria-label="Cerrar detalles"
                     onClick={() => {
                       setActiveTaskId(null);
                       setActiveTaskDetail(null);
@@ -477,6 +490,12 @@ export const KanbanBoardPage: React.FC = () => {
                 </p>
               </div>
 
+              <label className="mt-4 block text-sm text-slate-200">Mover a columna
+                <select value={activeTaskDetail.columnId} className="ml-3 rounded bg-slate-800 p-2"
+                  onChange={e => moveTask(activeTaskId, e.target.value)}>
+                  {board?.columns.map(col => <option key={col.id} value={col.id}>{col.name}</option>)}
+                </select>
+              </label>
               {/* Subtasks Section */}
               <div className="mt-6 pt-5 border-t border-slate-800">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300 mb-3 flex items-center gap-2">
@@ -493,6 +512,7 @@ export const KanbanBoardPage: React.FC = () => {
                     >
                       <input
                         type="checkbox"
+                        aria-label={st.title}
                         checked={st.isCompleted}
                         onChange={() => {}}
                         className="rounded border-slate-700 text-indigo-600 focus:ring-0 cursor-pointer"
@@ -509,11 +529,11 @@ export const KanbanBoardPage: React.FC = () => {
                     type="text"
                     value={newSubtaskTitle}
                     onChange={(e) => setNewSubtaskTitle(e.target.value)}
-                    placeholder="Añadir nueva subtarea..."
+                    aria-label="Nueva subtarea" placeholder="Añadir nueva subtarea..."
                     className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
                   />
                   <button
-                    type="submit"
+                    aria-label="Añadir subtarea" type="submit"
                     className="px-3 py-1.5 bg-slate-800 hover:bg-slate-750 text-slate-200 text-xs font-medium rounded-lg"
                   >
                     Añadir
@@ -545,11 +565,11 @@ export const KanbanBoardPage: React.FC = () => {
                     type="text"
                     value={newCommentContent}
                     onChange={(e) => setNewCommentContent(e.target.value)}
-                    placeholder="Escribe un comentario técnico o update..."
+                    aria-label="Comentario" placeholder="Escribe un comentario técnico o update..."
                     className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
                   />
                   <button
-                    type="submit"
+                    aria-label="Enviar comentario" type="submit"
                     className="p-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg transition-colors"
                   >
                     <Send className="w-4 h-4" />
@@ -563,7 +583,7 @@ export const KanbanBoardPage: React.FC = () => {
               <span>{new Date(activeTaskDetail.createdAtUtc).toLocaleDateString()}</span>
             </div>
           </div>
-        </div>
+        </TaskDialog>
       )}
     </div>
   );

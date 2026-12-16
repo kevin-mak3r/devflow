@@ -1,5 +1,5 @@
-# Base build image con SDK .NET 9
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+# Base build image con SDK .NET 10
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /app
 
 # Copiar archivos csproj y restaurar dependencias
@@ -17,8 +17,8 @@ WORKDIR /app/src/DevFlow.Api
 RUN dotnet publish -c Release -o /out
 
 # Runtime final liviano en ASP.NET Core 9 Alpine / Linux
-FROM mcr.microsoft.com/dotnet/aspnet:9.0-alpine AS runtime
-RUN apk upgrade --no-cache && apk add --no-cache icu-libs icu-data-full tzdata
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS runtime
+RUN apk upgrade --no-cache && apk add --no-cache icu-libs icu-data-full tzdata krb5-libs
 ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
 WORKDIR /app
 COPY --from=build /out .

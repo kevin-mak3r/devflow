@@ -81,7 +81,7 @@ export const DashboardPage: React.FC = () => {
             </div>
           </div>
           <div className="text-2xl font-bold text-white">{metrics?.totalProjects || 0}</div>
-          <div className="text-[11px] text-slate-500 mt-1 flex items-center gap-1">
+          <div className="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
             <TrendingUp className="w-3 h-3 text-emerald-400" />
             <span>Capacidad activa de la organización</span>
           </div>
@@ -95,7 +95,7 @@ export const DashboardPage: React.FC = () => {
             </div>
           </div>
           <div className="text-2xl font-bold text-white">{metrics?.totalTasks || 0}</div>
-          <div className="text-[11px] text-slate-500 mt-1">
+          <div className="text-[11px] text-slate-400 mt-1">
             {metrics?.pendingTasks || 0} en curso o pendientes
           </div>
         </div>
@@ -108,7 +108,7 @@ export const DashboardPage: React.FC = () => {
             </div>
           </div>
           <div className="text-2xl font-bold text-emerald-400">{metrics?.completedTasks || 0}</div>
-          <div className="text-[11px] text-slate-500 mt-1">
+          <div className="text-[11px] text-slate-400 mt-1">
             {metrics?.totalTasks ? Math.round(((metrics.completedTasks) / metrics.totalTasks) * 100) : 0}% de tasa de finalización
           </div>
         </div>
@@ -121,7 +121,7 @@ export const DashboardPage: React.FC = () => {
             </div>
           </div>
           <div className="text-2xl font-bold text-amber-400">{metrics?.highPriorityTasks || 0}</div>
-          <div className="text-[11px] text-slate-500 mt-1">
+          <div className="text-[11px] text-slate-400 mt-1">
             Requieren atención del equipo
           </div>
         </div>
@@ -181,7 +181,7 @@ export const DashboardPage: React.FC = () => {
                 ))}
                 {(!metrics?.recentProjects || metrics.recentProjects.length === 0) && (
                   <tr>
-                    <td colSpan={4} className="text-center py-6 text-slate-500">
+                    <td colSpan={4} className="text-center py-6 text-slate-400">
                       No hay proyectos aún. ¡Crea el primero para comenzar!
                     </td>
                   </tr>
@@ -209,14 +209,14 @@ export const DashboardPage: React.FC = () => {
                       <span className="text-indigo-400 font-semibold">{act.userName}</span>: {act.action}
                     </div>
                     <div className="text-[11px] text-slate-400 mt-0.5">{act.details}</div>
-                    <div className="text-[10px] text-slate-500 mt-1">
+                    <div className="text-[10px] text-slate-400 mt-1">
                       {new Date(act.createdAtUtc).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })}
                     </div>
                   </div>
                 </div>
               ))}
               {(!metrics?.recentActivities || metrics.recentActivities.length === 0) && (
-                <div className="text-center py-8 text-slate-500 text-xs">
+                <div className="text-center py-8 text-slate-400 text-xs">
                   Aún no se han registrado eventos de auditoría.
                 </div>
               )}

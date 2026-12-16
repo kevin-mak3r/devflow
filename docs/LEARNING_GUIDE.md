@@ -7,7 +7,7 @@ Bienvenido al manual educativo de **DevFlow**. Esta guía está pensada para que
 ## 1. Conceptos Fundamentales
 
 ### ¿Qué es ASP.NET Core?
-Es el framework moderno, multiplataforma y de alto rendimiento de Microsoft para construir aplicaciones web y APIs REST. En .NET 9, ofrece características avanzadas como Minimal APIs, controladores optimizados, soporte nativo para contenedores y serialización JSON ultrarrápida.
+Es el framework moderno, multiplataforma y de alto rendimiento de Microsoft para construir aplicaciones web y APIs REST. En .NET 10 LTS, ofrece características avanzadas como Minimal APIs, controladores optimizados, soporte nativo para contenedores y serialización JSON ultrarrápida.
 
 ### ¿Qué es Entity Framework Core (EF Core)?
 Es un **ORM (Object-Relational Mapper)** para .NET. Permite interactuar con la base de datos usando objetos fuertemente tipados en C# en lugar de escribir consultas SQL manuales. Se encarga de traducir consultas LINQ (`_db.Tasks.Where(...)`) en instrucciones SQL nativas para PostgreSQL.

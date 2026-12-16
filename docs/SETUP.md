@@ -1,88 +1,27 @@
-# Guía de Puesta en Marcha (Setup) — DevFlow
+# Desarrollo local
 
-Esta guía te muestra cómo ejecutar tanto el backend (.NET 9) como el frontend (React + Vite) en tu máquina local con Windows 11 o mediante contenedores Docker.
+## Con Docker
 
----
+Sigue el [inicio rápido](../README.md). El SDK .NET 10 viene en la imagen de compilación. Los puertos de desarrollo solo se publican en la interfaz local. En PostgreSQL el usuario predeterminado es `postgres` y la base inicial es `devflow_db`. La variable opcional `DEVFLOW_DATABASE` selecciona otra base existente dentro del mismo servidor.
 
-## 1. Requisitos Previos
+Antes de migrar una instalación con datos, crea una copia lógica con `pg_dump -Fc` fuera del repositorio y comprueba que `pg_restore` pueda restaurarla en una base independiente. Conserva el volumen y las credenciales existentes. La API ejecuta las migraciones al arrancar. Revisa `docker compose logs devflow-api` si no responde.
 
-- .NET 9 SDK (`dotnet --version` => `9.0.x`)
-- Node.js 22+ y npm 10+ (`node -v`, `npm -v`)
-- PostgreSQL (vía Docker Desktop o instalación local nativa)
+## Desarrollo en Windows sin contenedores de aplicación
 
----
+Instala el SDK .NET 10 y Node.js 22. Verifica el SDK con `dotnet --list-sdks`. Si la aplicación completa está en ejecución, detén primero los servicios de API y frontend. Inicia la base con `docker compose up -d --wait devflow-postgres`.
 
-## 2. Puesta en Marcha Local (Desarrollo Paso a Paso)
+En el archivo local `.env`, configura `ConnectionStrings__DefaultConnection` para el servidor 127.0.0.1, puerto 5432, la base seleccionada y el usuario de desarrollo. Configura `Jwt__SecretKey` con el mismo valor que `JWT_SECRET`. No incluyas secretos en variables VITE ni en archivos versionados.
 
-### Paso A: Base de Datos PostgreSQL
+Desde la raíz en PowerShell ejecuta `.\run-api.ps1`. El perfil HTTP local usa el puerto 5248. En otra terminal ejecuta lo siguiente.
 
-Si tienes PostgreSQL nativo en Windows:
-1. Asegúrate de que el servicio esté corriendo o inicia el servicio con:
-   ```powershell
-   Start-Service postgresql-x64-17
-   ```
-2. Asegúrate de tener creada la base de datos `devflow_db`:
-   ```powershell
-   & "C:\Program Files\PostgreSQL\17\bin\createdb.exe" -U postgres devflow_db
-   ```
-
-Si prefieres usar Docker para PostgreSQL:
-```powershell
-cd D:\Repositorio\OWN-PROYECT\01-DevFlow
-docker compose up -d devflow-postgres
-```
-
-### Paso B: Aplicar Migraciones EF Core
-Para sincronizar las 16 tablas y relaciones:
-```powershell
-cd D:\Repositorio\OWN-PROYECT\01-DevFlow
-dotnet ef database update --project src/DevFlow.Infrastructure --startup-project src/DevFlow.Api
-```
-
-### Paso C: Iniciar el Backend (.NET 9 Web API)
-```powershell
-cd D:\Repositorio\OWN-PROYECT\01-DevFlow\src\DevFlow.Api
-dotnet run
-```
-- La API iniciará en: `http://localhost:5000`
-- Swagger UI interactivo: `http://localhost:5000/swagger`
-- Endpoint de verificación: `http://localhost:5000/health`
-
-### Paso D: Iniciar el Frontend (React + Vite)
-En otra ventana de PowerShell:
-```powershell
-cd D:\Repositorio\OWN-PROYECT\01-DevFlow\frontend
+```sh
+cd frontend
+npm ci
 npm run dev
 ```
-- El frontend estará disponible en: `http://localhost:5173`
 
----
+El frontend de desarrollo usa http://localhost:5248/api de forma predeterminada. La imagen de Docker utiliza la ruta relativa /api y el proxy Nginx.
 
-## 3. Puesta en Marcha Completa con Docker Compose
+## Pruebas
 
-Si deseas desplegar todo el stack unificado (PostgreSQL + Backend + Frontend Nginx):
-
-```powershell
-cd D:\Repositorio\OWN-PROYECT\01-DevFlow
-docker compose up --build -d
-```
-
-- **Frontend:** `http://localhost:5173`
-- **Backend API:** `http://localhost:5000`
-- **PostgreSQL:** `localhost:5432`
-
----
-
-## 4. Conexión a Supabase (Modo Nube)
-
-Para cambiar de PostgreSQL local a Supabase:
-1. Crea un proyecto en [https://supabase.com](https://supabase.com).
-2. Obtén la URI de conexión en **Settings → Database**.
-3. Abre `src/DevFlow.Api/appsettings.json` y actualiza `ConnectionStrings:DefaultConnection`:
-   ```json
-   "ConnectionStrings": {
-     "DefaultConnection": "Host=db.[TU-PROJECT-REF].supabase.co;Port=5432;Database=postgres;Username=postgres;Password=[TU-PASSWORD];SslMode=Require;TrustServerCertificate=true"
-   }
-   ```
-4. Ejecuta `dotnet ef database update --project src/DevFlow.Infrastructure --startup-project src/DevFlow.Api`.
-5. ¡Listo! Todo el sistema operará contra Supabase.
+Desde la raíz ejecuta `dotnet test DevFlow.sln -c Release`. Dentro de frontend ejecuta `npm run build` y `npm run coverage`. Las pruebas de integración en memoria no requieren datos locales. Para pruebas reales usa [Postman](../postman/README.md) sobre una instancia aislada.

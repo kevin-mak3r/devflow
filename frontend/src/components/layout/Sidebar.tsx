@@ -20,9 +20,11 @@ interface SidebarProps {
 export const Sidebar: React.FC<SidebarProps> = ({ onOpenNewOrgModal }) => {
   const { currentOrg, organizations, selectOrganization, user, logout } = useAuth();
   const navigate = useNavigate();
+  const [expanded, setExpanded] = React.useState(false);
+  const [switching, setSwitching] = React.useState(false);
 
   return (
-    <aside className="w-full md:w-64 bg-slate-900 border-r border-slate-800 flex flex-col justify-between md:h-screen md:fixed left-0 top-0 z-30 select-none">
+    <aside onKeyDown={e => { if (e.key === "Escape") { setSwitching(false); setExpanded(false); } }} className="w-full md:w-64 bg-slate-900 border-r border-slate-800 flex flex-col justify-between md:h-screen md:fixed left-0 top-0 z-30 select-none">
       <div>
         {/* Brand Header */}
         <div className="h-16 px-5 flex items-center border-b border-slate-800 gap-3">
@@ -38,15 +40,19 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenNewOrgModal }) => {
             </span>
             <p className="text-xs text-slate-400 leading-none">Enterprise Suite</p>
           </div>
+          <button type="button" aria-expanded={expanded} aria-controls="navigation"
+            className="ml-auto md:hidden rounded-lg border border-slate-600 px-3 py-2 text-sm text-white"
+            onClick={() => setExpanded(!expanded)}>{expanded ? "Cerrar" : "Menú"}</button>
         </div>
 
+        <div id="navigation" className={expanded ? "block" : "hidden md:block"}>
         {/* Organization Switcher */}
         <div className="p-3 border-b border-slate-800/80">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5 px-2">
             Organización Activa
           </div>
-          <div className="relative group">
-            <div className="w-full bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 rounded-lg p-2.5 flex items-center justify-between text-left transition-colors cursor-pointer">
+          <div className="relative" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setSwitching(false); }}>
+            <button type="button" aria-expanded={switching} onClick={() => setSwitching(!switching)} className="w-full bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 rounded-lg p-2.5 flex items-center justify-between text-left transition-colors cursor-pointer">
               <div className="flex items-center gap-2.5 truncate">
                 <div className="w-7 h-7 rounded bg-indigo-500/20 text-indigo-300 flex items-center justify-center font-bold text-xs shrink-0">
                   {currentOrg?.name.charAt(0) || 'O'}
@@ -61,15 +67,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenNewOrgModal }) => {
                 </div>
               </div>
               <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
-            </div>
+            </button>
 
             {/* Dropdown Menu */}
-            <div className="hidden group-hover:block absolute left-0 right-0 top-full mt-1 bg-slate-900 border border-slate-700 rounded-lg shadow-2xl p-1 z-50">
+            <div hidden={!switching} className="absolute left-0 right-0 top-full mt-1 bg-slate-900 border border-slate-700 rounded-lg shadow-2xl p-1 z-50">
               <div className="max-h-48 overflow-y-auto">
                 {organizations.map((org) => (
                   <button
                     key={org.id}
-                    onClick={() => selectOrganization(org)}
+                    onClick={() => { selectOrganization(org); setSwitching(false); setExpanded(false); }}
                     className={`w-full text-left px-3 py-2 rounded text-xs flex items-center justify-between transition-colors ${
                       org.id === currentOrg?.id ? 'bg-indigo-600/30 text-indigo-300 font-semibold' : 'text-slate-300 hover:bg-slate-800'
                     }`}
@@ -81,7 +87,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenNewOrgModal }) => {
               </div>
               {onOpenNewOrgModal && (
                 <button
-                  onClick={onOpenNewOrgModal}
+                  onClick={() => { setSwitching(false); onOpenNewOrgModal(); }}
                   className="w-full text-left px-3 py-2 mt-1 border-t border-slate-800 rounded text-xs flex items-center gap-2 text-indigo-400 hover:bg-indigo-950/40"
                 >
                   <Plus className="w-3.5 h-3.5" /> Nueva Organización
@@ -92,7 +98,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenNewOrgModal }) => {
         </div>
 
         {/* Navigation Links */}
-        <nav className="p-3 space-y-1">
+        <nav onClick={() => setExpanded(false)} className="p-3 space-y-1">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-3 py-1">
             Plataforma
           </div>
@@ -140,10 +146,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenNewOrgModal }) => {
             Equipo y Roles
           </NavLink>
         </nav>
+        </div>
       </div>
 
       {/* User Footer Profile */}
-      <div className="p-3 border-t border-slate-800/80">
+      <div className={(expanded ? "block" : "hidden md:block") + " p-3 border-t border-slate-800/80"}>
         <div className="flex items-center justify-between p-2 rounded-lg bg-slate-850/50 hover:bg-slate-800/60 transition-colors">
           <div className="flex items-center gap-2.5 truncate">
             <div className="w-8 h-8 rounded-full bg-slate-700 text-slate-200 flex items-center justify-center font-bold text-xs ring-2 ring-indigo-500/30">

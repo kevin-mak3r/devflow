@@ -8,7 +8,7 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "coverage": "vitest run --coverage --coverage.include=src/**/*.{ts,tsx}"
+    "coverage": "vitest run --coverage --coverage.thresholds.lines=70 --coverage.include=src/**/*.{ts,tsx}"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
