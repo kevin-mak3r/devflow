@@ -1,3 +1,4 @@
+import { isDemo } from './services/demo'
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -40,9 +41,9 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <BrowserRouter>
+        <BrowserRouter basename={isDemo ? "/demo" : "/"}>
           <Routes>
-            <Route path="/login" element={<AuthPage />} />
+            <Route path="/login" element={isDemo ? <Navigate to="/" replace /> : <AuthPage />} />
             
             <Route
               path="/"

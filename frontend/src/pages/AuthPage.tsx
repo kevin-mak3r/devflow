@@ -65,7 +65,7 @@ export const AuthPage: React.FC = () => {
             <h1 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
               DevFlow
               <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">
-                Enterprise
+                Proyectos
               </span>
             </h1>
           </div>
@@ -73,11 +73,11 @@ export const AuthPage: React.FC = () => {
 
         <div className="text-center mb-6">
           <h2 className="text-lg font-semibold text-slate-100">
-            {isRegister ? 'Crear cuenta profesional' : 'Bienvenido de vuelta'}
+            {isRegister ? 'Crea tu cuenta' : 'Bienvenido de vuelta'}
           </h2>
           <p className="text-xs text-slate-400 mt-1">
             {isRegister
-              ? 'Organiza tareas, equipos y proyectos con arquitectura escalable.'
+              ? 'Crea tu primer espacio y organiza las tareas del equipo.'
               : 'Ingresa tus credenciales para acceder a tus tableros.'}
           </p>
         </div>
@@ -92,7 +92,7 @@ export const AuthPage: React.FC = () => {
           {isRegister && (
             <>
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label htmlFor="auth-fullName" className="block text-xs font-medium text-slate-300 mb-1.5">
                   Nombre Completo *
                 </label>
                 <div className="relative">
@@ -100,7 +100,7 @@ export const AuthPage: React.FC = () => {
                   <input
                     type="text"
                     required
-                    value={fullName}
+                    id="auth-fullName" value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Ej: Sofia Martinez"
                     className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-9 pr-4 py-2.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
@@ -109,14 +109,14 @@ export const AuthPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label htmlFor="auth-jobTitle" className="block text-xs font-medium text-slate-300 mb-1.5">
                   Cargo o Rol
                 </label>
                 <div className="relative">
                   <Briefcase className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
-                    value={jobTitle}
+                    id="auth-jobTitle" value={jobTitle}
                     onChange={(e) => setJobTitle(e.target.value)}
                     placeholder="Ej: Tech Lead / Software Engineer"
                     className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-9 pr-4 py-2.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
@@ -127,15 +127,15 @@ export const AuthPage: React.FC = () => {
           )}
 
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+            <label htmlFor="auth-email" className="block text-xs font-medium text-slate-300 mb-1.5">
               Correo Electrónico *
             </label>
             <div className="relative">
               <Mail className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
-                type="email"
+                autoComplete="email" type="email"
                 required
-                value={email}
+                id="auth-email" value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="usuario@empresa.com"
                 className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-9 pr-4 py-2.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
@@ -144,15 +144,15 @@ export const AuthPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+            <label htmlFor="auth-password" className="block text-xs font-medium text-slate-300 mb-1.5">
               Contraseña *
             </label>
             <div className="relative">
               <Lock className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
-                type="password"
+                autoComplete={isRegister ? "new-password" : "current-password"} type="password"
                 required
-                value={password}
+                id="auth-password" value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
                 className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-9 pr-4 py-2.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
@@ -185,9 +185,10 @@ export const AuthPage: React.FC = () => {
           </button>
         </div>
 
+        <a href="/demo" className="mt-5 block rounded-xl border border-indigo-400/50 p-3 text-center text-sm font-semibold text-indigo-200 hover:bg-indigo-500/15">Explorar la demo sin cuenta →</a>
         <div className="mt-4 flex items-center justify-center gap-2 text-[11px] text-slate-400">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-          <span>Autenticación cifrada JWT con BCrypt & ASP.NET Core</span>
+          <span>Usa datos ficticios para explorar la demo.</span>
         </div>
       </div>
     </div>

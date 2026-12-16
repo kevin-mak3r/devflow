@@ -1,32 +1,62 @@
 # DevFlow
 
-Aplicación para organizar equipos, proyectos y tareas en tableros Kanban. Cada usuario puede trabajar en varias organizaciones y elegir el espacio activo. Los permisos se comprueban en la API.
+Organiza proyectos, asigna prioridades y sigue el avance de tareas en un tablero Kanban. El mismo flujo funciona con teclado, ratón y pantalla táctil.
+
+![Resumen del equipo con datos ficticios](docs/demo/dashboard.png)
+
+## Probar en un minuto
+
+Con la aplicación local iniciada, [abrir la demo sin cuenta](http://127.0.0.1:5173/demo). El enlace apunta a tu propia máquina. No hay una URL pública en esta fase.
+
+1. Abre el tablero de **Aplicación móvil** y elige una tarjeta de **En curso**.
+2. Marca una subtarea y cambia la columna a **Hecho**.
+3. Vuelve al dashboard. El avance pasa de 50 % a 55 %. Reinicia la demo para repetir el recorrido.
+
+[Recorrido y capturas](docs/DEMO.md) · [Kanban móvil](docs/demo/mobile.png) · [Detalle de tarea](docs/demo/detail.png)
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+  B[Navegador] --> D[Demo React]
+  D --> M[Datos en memoria]
+  B --> F[Aplicación React y Nginx]
+  F -->|/api| A[ASP.NET Core 10]
+  A -->|EF Core y Npgsql| P[(PostgreSQL 17)]
+```
+
+| Modalidad | Uso | Persistencia |
+|---|---|---|
+| Demo | Explorar el producto sin registro | Datos ficticios por pestaña |
+| Aplicación completa | Gestionar organizaciones y permisos | PostgreSQL |
 
 ## Ejecución local
 
-Necesitas Docker con Compose. En una instalación nueva, copia `.env.example` a `.env` y configura dos secretos independientes, `POSTGRES_PASSWORD` y `JWT_SECRET`. Usa valores aleatorios de 32 bytes o más. Conserva el archivo existente si ya tienes datos.
+En una instalación nueva, copia `.env.example` a `.env` y configura `POSTGRES_PASSWORD` y `JWT_SECRET` con valores aleatorios independientes de al menos 32 bytes. Conserva las credenciales del volumen si ya tienes datos. Con Docker y Compose disponibles, ejecuta desde la raíz del repositorio
 
 ```sh
 docker compose up -d --build
 ```
 
-Abre [DevFlow](http://127.0.0.1:5173), registra una cuenta de prueba y entra a **Proyectos y Roadmaps**. Abre el tablero para crear una tarea. Puedes arrastrarla o abrir sus detalles y elegir **Mover a columna**.
+Abre [DevFlow](http://127.0.0.1:5173), [Swagger de desarrollo](http://127.0.0.1:5000/swagger) o [salud del proceso](http://127.0.0.1:5000/health). Para detener el entorno sin borrar el volumen usa `docker compose stop`.
 
-```mermaid
-flowchart LR
-  B[Navegador] -->|127.0.0.1 · 5173| W[React y Nginx]
-  W -->|/api| A[ASP.NET Core 10]
-  A -->|EF Core 10 y Npgsql| D[(PostgreSQL 17)]
-```
+## Calidad y entrega
 
-La API también publica [Swagger](http://127.0.0.1:5000/swagger) y [salud del proceso](http://127.0.0.1:5000/health). Para detener el entorno conservando el volumen usa `docker compose stop`.
+La [CI](.github/workflows/ci.yml) restaura y compila la solución, ejecuta las pruebas .NET y React, exige un 70 % de cobertura de líneas del frontend y comprueba la compilación estática. No publica artefactos en servicios de alojamiento.
 
-## Guías
+| Prueba local de fase 8 | Resultado |
+|---|---|
+| .NET 10 | 3 pruebas unitarias y 15 de integración |
+| React y TypeScript | 27 pruebas y 80,35 % de cobertura de líneas |
+| Postman sobre PostgreSQL aislado | 14 solicitudes y 17 comprobaciones |
+| Demo estática | Sin solicitudes HTTP de datos en el recorrido probado |
 
-- [Instalación y desarrollo local](docs/SETUP.md)
+Para generar únicamente la demo con Node.js 22, ejecuta `npm ci` y `npm run build:demo` desde `frontend`. El resultado queda en `frontend/dist-demo` y se excluye de Git.
+
+## Documentación
+
+- [Instalación y configuración](docs/SETUP.md)
 - [Arquitectura](docs/ARCHITECTURE.md) y [modelo de datos](docs/DATABASE.md)
-- [Permisos, pruebas y resultados de validación](docs/VALIDACION.md)
-- [Postman sobre una base de prueba](postman/README.md)
-- [Integración continua](.github/workflows/ci.yml)
-
-GitHub Actions ejecuta la compilación y pruebas de la solución .NET y del frontend. La cobertura mínima de líneas de React es del 70 %. El flujo no publica imágenes ni despliega la aplicación.
+- [Permisos y validaciones](docs/VALIDACION.md)
+- [Colección de Postman](postman/README.md)
+- [Preparación de Cloudflare Pages, Render y Neon](docs/ALOJAMIENTO.md)

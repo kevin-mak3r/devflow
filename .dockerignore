@@ -30,3 +30,4 @@ dist/
 **/.env*
 **/coverage
 **/TestResults
+**/dist-demo/

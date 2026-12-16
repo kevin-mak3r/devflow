@@ -1,3 +1,4 @@
+import { isDemo, demoOnly } from '../../services/demo'
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { 
@@ -20,6 +21,7 @@ interface SidebarProps {
 export const Sidebar: React.FC<SidebarProps> = ({ onOpenNewOrgModal }) => {
   const { currentOrg, organizations, selectOrganization, user, logout } = useAuth();
   const navigate = useNavigate();
+  const roleName = (role: string) => ({ Owner: "Propietario", Admin: "Administrador", Member: "Miembro", Guest: "Invitado" }[role] ?? role);
   const [expanded, setExpanded] = React.useState(false);
   const [switching, setSwitching] = React.useState(false);
 
@@ -34,11 +36,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenNewOrgModal }) => {
           <div>
             <span className="text-lg font-bold tracking-tight text-white flex items-center gap-1.5">
               DevFlow
-              <span className="text-[10px] uppercase font-semibold tracking-wider px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">
-                PRO
-              </span>
+
             </span>
-            <p className="text-xs text-slate-400 leading-none">Enterprise Suite</p>
+            <p className="text-xs text-slate-400 leading-none">Gestión de proyectos</p>
           </div>
           <button type="button" aria-expanded={expanded} aria-controls="navigation"
             className="ml-auto md:hidden rounded-lg border border-slate-600 px-3 py-2 text-sm text-white"
@@ -62,7 +62,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenNewOrgModal }) => {
                     {currentOrg?.name || 'Seleccionar Org'}
                   </div>
                   <div className="text-[11px] text-slate-400">
-                    {currentOrg?.role || 'Miembro'}
+                    {roleName(currentOrg?.role || 'Member')}
                   </div>
                 </div>
               </div>
@@ -75,17 +75,17 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenNewOrgModal }) => {
                 {organizations.map((org) => (
                   <button
                     key={org.id}
-                    onClick={() => { selectOrganization(org); setSwitching(false); setExpanded(false); }}
+                    onClick={() => { if (org.id !== currentOrg?.id) navigate("/"); selectOrganization(org); setSwitching(false); setExpanded(false); }}
                     className={`w-full text-left px-3 py-2 rounded text-xs flex items-center justify-between transition-colors ${
                       org.id === currentOrg?.id ? 'bg-indigo-600/30 text-indigo-300 font-semibold' : 'text-slate-300 hover:bg-slate-800'
                     }`}
                   >
                     <span className="truncate">{org.name}</span>
-                    <span className="text-[10px] text-slate-500">{org.role}</span>
+                    <span className="text-[10px] text-slate-400">{roleName(org.role)}</span>
                   </button>
                 ))}
               </div>
-              {onOpenNewOrgModal && (
+              {!isDemo && onOpenNewOrgModal && (
                 <button
                   onClick={() => { setSwitching(false); onOpenNewOrgModal(); }}
                   className="w-full text-left px-3 py-2 mt-1 border-t border-slate-800 rounded text-xs flex items-center gap-2 text-indigo-400 hover:bg-indigo-950/40"
@@ -129,7 +129,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenNewOrgModal }) => {
             }
           >
             <FolderKanban className="w-4 h-4" />
-            Proyectos y Roadmaps
+            Proyectos
           </NavLink>
 
           <NavLink
@@ -165,12 +165,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenNewOrgModal }) => {
               </div>
             </div>
           </div>
-          <button
+          <button hidden={demoOnly}
             onClick={() => {
               logout();
-              navigate('/login');
+              if (!isDemo) navigate('/login');
             }}
-            title="Cerrar Sesión"
+            title={isDemo ? "Salir de la demo" : "Cerrar sesión"}
             className="p-1.5 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-md transition-colors"
           >
             <LogOut className="w-4 h-4" />

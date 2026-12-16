@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "build:demo": "tsc && vite build --mode recruiter --outDir dist-demo && node scripts/verify-demo.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "coverage": "vitest run --coverage --coverage.thresholds.lines=70 --coverage.include=src/**/*.{ts,tsx}"

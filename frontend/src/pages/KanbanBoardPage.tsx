@@ -36,6 +36,18 @@ export const KanbanBoardPage: React.FC = () => {
   const [newSubtaskTitle, setNewSubtaskTitle] = useState('');
   const [newCommentContent, setNewCommentContent] = useState('');
 
+  const strip = React.useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(0);
+  const operationError = "No se pudo completar la operación. Revisa tus permisos y vuelve a intentarlo.";
+  const [notice, setNotice] = useState("");
+  function showColumn(index: number) {
+    const row = strip.current;
+    const column = row?.children[index] as HTMLElement | undefined;
+    if (!row || !column) return;
+    row.scrollTo({ left: column.offsetLeft - row.offsetLeft, behavior: "instant" });
+    setVisible(index);
+  }
+
   const fetchBoard = async () => {
     if (!projectId) return;
     try {
@@ -45,6 +57,7 @@ export const KanbanBoardPage: React.FC = () => {
         setSelectedColumnId(res.data.columns[0].id);
       }
     } catch (err) {
+      setNotice("No se pudo abrir el tablero. Vuelve a Proyectos e inténtalo de nuevo.");
       console.error('Error fetching board:', err);
     } finally {
       setIsLoading(false);
@@ -52,6 +65,10 @@ export const KanbanBoardPage: React.FC = () => {
   };
 
   useEffect(() => {
+    setBoard(null);
+    setVisible(0);
+    setSelectedColumnId("");
+    setIsLoading(true);
     fetchBoard();
   }, [projectId]);
 
@@ -60,11 +77,15 @@ export const KanbanBoardPage: React.FC = () => {
       const res = await api.get<TaskDetail>(`/tasks/${taskId}`);
       setActiveTaskDetail(res.data);
     } catch (err) {
+      setNotice(operationError);
       console.error('Error fetching task detail:', err);
     }
   };
 
   const handleOpenTask = (taskId: string) => {
+    setNewCommentContent("");
+    setNewSubtaskTitle("");
+    setNotice("");
     setActiveTaskId(taskId);
     fetchTaskDetail(taskId);
   };
@@ -86,6 +107,7 @@ export const KanbanBoardPage: React.FC = () => {
       setTaskDesc('');
       fetchBoard();
     } catch (err) {
+      setNotice(operationError);
       console.error('Error creating task:', err);
     } finally {
       setIsCreatingTask(false);
@@ -137,8 +159,12 @@ export const KanbanBoardPage: React.FC = () => {
         columnId: targetColumnId,
       });
       if (activeTaskId === taskId) fetchTaskDetail(taskId);
+      const index = board?.columns.findIndex(c => c.id === targetColumnId) ?? -1;
+      if (index >= 0 && window.innerWidth <= 640 && strip.current?.scrollTo) showColumn(index);
+      setNotice("Tarea movida a " + board?.columns[index]?.name);
       fetchBoard();
     } catch (err) {
+      setNotice(operationError);
       console.error('Error updating task column:', err);
       fetchBoard(); // Rollback
     }
@@ -153,6 +179,7 @@ export const KanbanBoardPage: React.FC = () => {
       fetchTaskDetail(activeTaskId);
       fetchBoard();
     } catch (err) {
+      setNotice(operationError);
       console.error('Error adding subtask:', err);
     }
   };
@@ -164,6 +191,7 @@ export const KanbanBoardPage: React.FC = () => {
       fetchTaskDetail(activeTaskId);
       fetchBoard();
     } catch (err) {
+      setNotice(operationError);
       console.error('Error toggling subtask:', err);
     }
   };
@@ -177,6 +205,7 @@ export const KanbanBoardPage: React.FC = () => {
       fetchTaskDetail(activeTaskId);
       fetchBoard();
     } catch (err) {
+      setNotice(operationError);
       console.error('Error adding comment:', err);
     }
   };
@@ -190,6 +219,7 @@ export const KanbanBoardPage: React.FC = () => {
       setActiveTaskDetail(null);
       fetchBoard();
     } catch (err) {
+      setNotice(operationError);
       console.error('Error deleting task:', err);
     }
   };
@@ -221,7 +251,7 @@ export const KanbanBoardPage: React.FC = () => {
   }
 
   return (
-    <div className="flex flex-col h-[calc(100vh-7rem)]">
+    <div className="kanban flex flex-col h-[calc(100dvh-9rem)]">
       {/* Board Header */}
       <div className="flex items-center justify-between pb-4 border-b border-slate-800">
         <div className="flex items-center gap-3">
@@ -236,7 +266,7 @@ export const KanbanBoardPage: React.FC = () => {
               {board?.name || 'Tablero Kanban'}
             </h1>
             <p className="text-xs text-slate-400">
-              Arrastra y suelta tareas entre columnas para actualizar sus estados.
+              Abre una tarea para cambiarla de columna.
             </p>
           </div>
         </div>
@@ -244,7 +274,7 @@ export const KanbanBoardPage: React.FC = () => {
         <button
           onClick={() => {
             if (board && board.columns.length > 0) {
-              setSelectedColumnId(board.columns[0].id);
+              setSelectedColumnId((board.columns[visible] ?? board.columns[0]).id);
             }
             setIsCreateTaskOpen(true);
           }}
@@ -255,14 +285,27 @@ export const KanbanBoardPage: React.FC = () => {
         </button>
       </div>
 
-      {/* Kanban Board Columns Container */}
-      <div className="flex-1 overflow-x-auto pt-4 flex gap-5 items-start">
+      <p role="status" className="text-sm text-slate-200">{notice}</p>
+      <div className="flex gap-2 overflow-x-auto py-2 sm:hidden" role="group" aria-label="Ir a columna">
+        {board?.columns.map((col, index) => (
+          <button type="button" key={col.id} aria-pressed={index === visible}
+            onClick={() => { showColumn(index); setSelectedColumnId(col.id) }}
+            className="shrink-0 rounded-full border border-slate-600 px-3 text-xs aria-pressed:bg-indigo-600 aria-pressed:text-white">
+            {col.name} · {col.tasks.length}
+          </button>
+        ))}
+      </div>
+      <div ref={strip} onScroll={e => {
+        const row = e.currentTarget;
+        const width = row.children[1] ? (row.children[1] as HTMLElement).offsetLeft - (row.children[0] as HTMLElement).offsetLeft : 0;
+        if (width) setVisible(Math.round(row.scrollLeft / width));
+      }} className="kanban-strip relative flex-1 overflow-x-auto pt-4 flex gap-5 items-start">
         {board?.columns.map((column) => (
           <div
             key={column.id}
             onDragOver={handleDragOver}
             onDrop={(e) => handleDrop(e, column.id)}
-            className="w-72 xl:w-80 shrink-0 bg-slate-900/70 border border-slate-800/80 rounded-xl flex flex-col max-h-full shadow-lg"
+            className="kanban-column w-72 xl:w-80 shrink-0 bg-slate-900/70 border border-slate-800/80 rounded-xl flex flex-col max-h-full shadow-lg"
           >
             {/* Column Header */}
             <div className="p-3.5 border-b border-slate-800/80 flex items-center justify-between">
@@ -348,7 +391,7 @@ export const KanbanBoardPage: React.FC = () => {
 
               {column.tasks.length === 0 && (
                 <div className="h-24 border border-dashed border-slate-800 rounded-lg flex items-center justify-center text-[11px] text-slate-400">
-                  Arrastra una tarea aquí
+                  Sin tareas · Usa el botón +
                 </div>
               )}
             </div>
@@ -362,7 +405,7 @@ export const KanbanBoardPage: React.FC = () => {
           <div className="bg-slate-900 border border-slate-800 rounded-xl max-w-md w-full p-6 shadow-2xl">
             <h3 className="text-lg font-bold text-white mb-1">Nueva Tarea Kanban</h3>
             <p className="text-xs text-slate-400 mb-5">
-              Crea una tarea para asignar responsables y seguimiento.
+              Elige la columna y la prioridad para tu tarea.
             </p>
 
             <form onSubmit={handleCreateTask} className="space-y-4">
@@ -375,7 +418,7 @@ export const KanbanBoardPage: React.FC = () => {
                   required
                   value={taskTitle}
                   onChange={(e) => setTaskTitle(e.target.value)}
-                  placeholder="Ej: Implementar autenticación JWT Bearer en backend"
+                  aria-label="Título de la tarea" placeholder="Ej: Implementar el pago móvil"
                   className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500"
                 />
               </div>
@@ -421,7 +464,7 @@ export const KanbanBoardPage: React.FC = () => {
                   rows={3}
                   value={taskDesc}
                   onChange={(e) => setTaskDesc(e.target.value)}
-                  placeholder="Criterios de aceptación, detalles técnicos y requerimientos..."
+                  aria-label="Descripción detallada" placeholder="Criterios de aceptación, detalles técnicos y requerimientos..."
                   className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500"
                 />
               </div>
@@ -468,7 +511,7 @@ export const KanbanBoardPage: React.FC = () => {
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
-                  <button aria-label="Cerrar detalles"
+                  <button autoFocus aria-label="Cerrar detalles"
                     onClick={() => {
                       setActiveTaskId(null);
                       setActiveTaskDetail(null);
@@ -480,6 +523,7 @@ export const KanbanBoardPage: React.FC = () => {
                 </div>
               </div>
 
+              {notice && <p role="status" className="mt-3 text-sm text-indigo-200">{notice}</p>}
               {/* Title & Description */}
               <div className="mt-4">
                 <h2 className="text-lg font-bold text-white">
@@ -505,22 +549,22 @@ export const KanbanBoardPage: React.FC = () => {
 
                 <div className="space-y-2 mb-3">
                   {activeTaskDetail.subtasks.map((st) => (
-                    <div
+                    <label
                       key={st.id}
-                      onClick={() => handleToggleSubtask(st.id)}
+
                       className="flex items-center gap-2.5 p-2 rounded-lg bg-slate-950/60 border border-slate-800/80 hover:border-slate-700 cursor-pointer transition-colors text-xs"
                     >
                       <input
                         type="checkbox"
                         aria-label={st.title}
                         checked={st.isCompleted}
-                        onChange={() => {}}
+                        onChange={() => handleToggleSubtask(st.id)}
                         className="rounded border-slate-700 text-indigo-600 focus:ring-0 cursor-pointer"
                       />
                       <span className={st.isCompleted ? 'line-through text-slate-300' : 'text-slate-200'}>
                         {st.title}
                       </span>
-                    </div>
+                    </label>
                   ))}
                 </div>
 

@@ -1,0 +1,21 @@
+# Plantilla de preparación. No conectar a Render hasta aprobar el primer despliegue.
+services:
+  - type: web
+    name: devflow-api
+    runtime: docker
+    region: ohio
+    plan: free
+    branch: main
+    autoDeployTrigger: 'off'
+    dockerfilePath: ./Dockerfile.backend
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+      - key: Jwt__SecretKey
+        generateValue: true
+      - key: FrontendOrigin
+        sync: false

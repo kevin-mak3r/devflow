@@ -1,3 +1,4 @@
+import { isDemo } from '../services/demo'
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
@@ -117,7 +118,7 @@ export const TeamPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Invite Member Box */}
+        {isDemo ? <p className="rounded-xl bg-slate-900 p-6 text-sm text-slate-300">Este equipo es ficticio. Las invitaciones están desactivadas en la demo.</p> : currentOrg && ["Owner","Admin"].includes(currentOrg.role) && (
         <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 h-fit">
           <div className="flex items-center gap-2 mb-2">
             <UserPlus className="w-4 h-4 text-indigo-400" />
@@ -153,7 +154,7 @@ export const TeamPage: React.FC = () => {
                 onChange={(e) => setRole(Number(e.target.value))}
                 className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
               >
-                <option value={2}>Administrador (Admin)</option>
+                {currentOrg.role === "Owner" && <option value={2}>Administrador</option>}
                 <option value={3}>Miembro (Member)</option>
                 <option value={4}>Invitado (Guest)</option>
               </select>
@@ -167,7 +168,7 @@ export const TeamPage: React.FC = () => {
               {isInviting ? 'Incorporando...' : 'Asignar a Organización'}
             </button>
           </form>
-        </div>
+        </div>)}
       </div>
     </div>
   );

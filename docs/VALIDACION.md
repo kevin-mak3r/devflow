@@ -59,3 +59,19 @@ try {
 ```
 
 El volumen de prueba se conserva. En 180,14 segundos se completaron 3.930 lecturas autenticadas con cero errores y una pausa de 200 ms entre solicitudes por sesión. El registro inicial no se incluye. Se alternaron dashboard, miembros, proyectos y tablero. La mediana fue 13 ms, el percentil 95 fue 56 ms y el percentil 99 fue 155 ms. El resultado mide este equipo local y esta carga de lectura. No estima la capacidad de producción.
+
+## Fase 8 · Comprobaciones locales
+
+La API en modo Production se probó con Docker, 512 MiB, media CPU y PostgreSQL de pruebas local. Se midió desde el inicio del contenedor ya creado hasta el primer HTTP 200 de /health con sondeo periódico. Cada variante arrancó tres veces y ejecutó la colección Postman en el tercer arranque.
+
+| Métrica | Antes | Después |
+|---|---:|---:|
+| Mediana del arranque | 6,007 s | 4,329 s |
+| Mediana de memoria del contenedor al iniciar | 49,4 MiB | 49,1 MiB |
+| Pico del tercer arranque con Postman | 86,7 MiB | 81,4 MiB |
+
+Son mediciones locales de una muestra pequeña. El arranque en un proveedor incluye latencia de red, activación y conexión a la base remota. El máximo corresponde al contenedor, no solo al proceso administrado.
+
+Se verificaron el puerto dinámico 10000, una respuesta 401 sin sesión, Swagger deshabilitado en Production y la aceptación exclusiva del origen HTTPS configurado en los preflight CORS probados. Las 17 comprobaciones HTTP pasaron en ambas variantes. Se reutilizan hasta 16 contextos EF, con recolección de memoria de estación de trabajo en Docker. Los diagnósticos del runtime se desactivaron para esta imagen. Para usar dotnet-trace se requiere reactivarlos en un entorno de diagnóstico.
+
+La demo aislada se validó en Edge con las cabeceras de seguridad aplicadas por un servidor de prueba local. Al navegar por las rutas de entrada, crear tareas, actualizar subtareas, comentar y cambiar de columna, no se detectaron conexiones XHR o fetch. La sesión de control permaneció intacta. El último conjunto de React incluye 27 pruebas y alcanza 80,35 % de líneas. No se probaron servicios remotos de DevFlow.

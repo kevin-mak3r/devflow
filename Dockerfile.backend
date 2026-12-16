@@ -14,16 +14,16 @@ RUN dotnet restore src/DevFlow.Api/DevFlow.Api.csproj
 # Copiar código fuente y compilar
 COPY src/ src/
 WORKDIR /app/src/DevFlow.Api
-RUN dotnet publish -c Release -o /out
+RUN dotnet publish -c Release --no-restore -p:UseAppHost=false -p:DebugType=None -o /out
 
-# Runtime final liviano en ASP.NET Core 9 Alpine / Linux
+# Runtime final liviano en ASP.NET Core 10 Alpine / Linux
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS runtime
 RUN apk upgrade --no-cache && apk add --no-cache icu-libs icu-data-full tzdata krb5-libs
 ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
 WORKDIR /app
 COPY --from=build /out .
 
-ENV ASPNETCORE_URLS=http://+:5000
+ENV ASPNETCORE_URLS=http://+:5000 DOTNET_gcServer=0 DOTNET_EnableDiagnostics=0
 EXPOSE 5000
 
 USER $APP_UID

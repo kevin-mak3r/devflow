@@ -41,7 +41,7 @@ export const MainLayout: React.FC = () => {
       <Sidebar onOpenNewOrgModal={() => setIsNewOrgModalOpen(true)} />
       <div className="md:pl-64 min-w-0 flex flex-col flex-1">
         <Topbar />
-        <main className="flex-1 min-w-0 p-4 md:p-8">
+        <main id="content" tabIndex={-1} className="flex-1 min-w-0 p-4 md:p-8">
           <Outlet />
         </main>
       </div>

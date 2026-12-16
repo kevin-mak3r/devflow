@@ -31,19 +31,22 @@ export const ProjectsPage: React.FC = () => {
   const [description, setDescription] = useState('');
   const [isCreating, setIsCreating] = useState(false);
 
+  const requestId = React.useRef(0);
   const fetchProjects = async () => {
+    const request = ++requestId.current;
     if (!currentOrg) return;
     setIsLoading(true);
     try {
       const res = await api.get<PagedResult<Project>>(`/projects/by-org/${currentOrg.id}`, {
         params: { search, status: statusFilter, page, pageSize: 9 }
       });
+      if (request !== requestId.current) return;
       setProjects(res.data.items);
       setTotalCount(res.data.totalCount);
     } catch (err) {
       console.error('Error fetching projects:', err);
     } finally {
-      setIsLoading(false);
+      if (request === requestId.current) setIsLoading(false);
     }
   };
 
@@ -80,10 +83,10 @@ export const ProjectsPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-white">
-            Proyectos y Portafolios
+            Proyectos
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Administra los tableros Kanban, sprints y metas de tu equipo.
+            Busca un proyecto y abre su tablero para organizar el trabajo.
           </p>
         </div>
 
@@ -102,7 +105,7 @@ export const ProjectsPage: React.FC = () => {
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            value={search}
+            id="project-search" autoFocus={new URLSearchParams(window.location.search).has("buscar")} aria-label="Buscar proyectos" value={search}
             onChange={(e) => {
               setSearch(e.target.value);
               setPage(1);
@@ -167,7 +170,7 @@ export const ProjectsPage: React.FC = () => {
                     {project.key}
                   </span>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                    {project.status}
+                    {{ Active: 'Activo', Archived: 'Archivado', OnHold: 'En pausa' }[project.status] ?? project.status}
                   </span>
                 </div>
 
@@ -185,7 +188,7 @@ export const ProjectsPage: React.FC = () => {
                   <span>{project.tasksCount} tareas</span>
                 </div>
 
-                <Link
+                <Link aria-label={`Tablero Kanban de ${project.name}`}
                   to={`/projects/${project.id}/board`}
                   className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-1 transition-colors"
                 >
@@ -198,13 +201,18 @@ export const ProjectsPage: React.FC = () => {
         </div>
       )}
 
+      {totalCount > 9 && <nav aria-label="Páginas de proyectos" className="flex justify-center gap-5 text-sm">
+        <button disabled={page === 1} onClick={() => setPage(page-1)}>Anterior</button>
+        <span aria-live="polite">{page} / {Math.ceil(totalCount / 9)}</span>
+        <button disabled={page*9 >= totalCount} onClick={() => setPage(page+1)}>Siguiente</button>
+      </nav>}
       {/* Modal Nuevo Proyecto */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-slate-900 border border-slate-800 rounded-xl max-w-md w-full p-6 shadow-2xl">
             <h3 className="text-lg font-bold text-white mb-1">Crear Nuevo Proyecto</h3>
             <p className="text-xs text-slate-400 mb-5">
-              Crea un proyecto para gestionar sprints y columnas de tareas.
+              Asigna una clave corta al proyecto para identificar sus tareas.
             </p>
 
             <form onSubmit={handleCreateProject} className="space-y-4">
