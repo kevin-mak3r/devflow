@@ -138,7 +138,7 @@ public class AuthService : IAuthService
     public async Task<AuthResponseDto> LoginAsync(LoginRequestDto dto)
     {
         var user = await _db.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == dto.Email.ToLower());
-        if (user == null || !_hasher.VerifyPassword(dto.Password, user.PasswordHash))
+        if (user == null || !user.IsActive || !_hasher.VerifyPassword(dto.Password, user.PasswordHash))
         {
             throw new UnauthorizedAccessException("Credenciales de acceso inválidas.");
         }

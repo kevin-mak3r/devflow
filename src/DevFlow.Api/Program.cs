@@ -19,8 +19,8 @@ builder.Logging.AddDebug();
 // Configuración de PostgreSQL (Local o Supabase) - Se omite si está en entorno de Testing y ya se configuró InMemory
 if (builder.Environment.EnvironmentName != "Testing")
 {
-    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") 
-        ?? System.Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection") ?? throw new System.InvalidOperationException("Missing DB configuration");
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
 
     builder.Services.AddDbContext<DevFlowDbContext>(options =>
     {
@@ -36,6 +36,8 @@ if (builder.Environment.EnvironmentName != "Testing")
 builder.Services.AddSingleton<IPasswordHasher, PasswordHasher>();
 
 var jwtSecret = builder.Configuration["Jwt:SecretKey"] ?? throw new System.InvalidOperationException("Missing JWT configuration");
+if (string.IsNullOrWhiteSpace(jwtSecret) || Encoding.UTF8.GetByteCount(jwtSecret) < 32)
+    throw new InvalidOperationException("Jwt__SecretKey debe contener al menos 32 bytes.");
 var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "DevFlowApi";
 var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "DevFlowClient";
 
@@ -69,6 +71,18 @@ builder.Services.AddAuthentication(options =>
 {
     options.RequireHttpsMetadata = false;
     options.SaveToken = true;
+    options.Events = new JwtBearerEvents
+    {
+        OnTokenValidated = async context =>
+        {
+            var id = context.Principal?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+                ?? context.Principal?.FindFirst("sub")?.Value;
+            var db = context.HttpContext.RequestServices.GetRequiredService<DevFlowDbContext>();
+            if (!Guid.TryParse(id, out var userId) ||
+                !await db.Users.AnyAsync(u => u.Id == userId && u.IsActive, context.HttpContext.RequestAborted))
+                context.Fail("Sesión no válida.");
+        }
+    };
     options.TokenValidationParameters = new TokenValidationParameters
     {
         ValidateIssuerSigningKey = true,
@@ -153,18 +167,8 @@ app.MapGet("/health", () => Results.Ok(new
 if (app.Environment.EnvironmentName != "Testing")
 {
     using var scope = app.Services.CreateScope();
-    var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
-    try
-    {
-        var db = scope.ServiceProvider.GetRequiredService<DevFlowDbContext>();
-        logger.LogInformation("Verificando y aplicando migraciones EF Core pendientes...");
-        db.Database.Migrate();
-        logger.LogInformation("Base de datos sincronizada con éxito.");
-    }
-    catch (Exception ex)
-    {
-        logger.LogWarning("No se pudo autoejecutar Migrate en arranque (puede deberse a base de datos apagada u offline): {Message}", ex.Message);
-    }
+    var db = scope.ServiceProvider.GetRequiredService<DevFlowDbContext>();
+    db.Database.Migrate();
 }
 
 app.Run();

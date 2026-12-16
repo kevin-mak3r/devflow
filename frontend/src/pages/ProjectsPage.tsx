@@ -115,7 +115,7 @@ export const ProjectsPage: React.FC = () => {
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <Filter className="w-4 h-4 text-slate-400" />
           <span className="text-xs text-slate-400">Estado:</span>
-          <select
+          <select aria-label="Filtrar por estado"
             value={statusFilter}
             onChange={(e) => {
               setStatusFilter(e.target.value);

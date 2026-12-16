@@ -148,7 +148,7 @@ export const TeamPage: React.FC = () => {
               <label className="block text-xs font-medium text-slate-300 mb-1.5">
                 Rol en la Organización
               </label>
-              <select
+              <select aria-label="Rol del nuevo integrante"
                 value={role}
                 onChange={(e) => setRole(Number(e.target.value))}
                 className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"

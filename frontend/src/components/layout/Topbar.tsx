@@ -6,8 +6,8 @@ export const Topbar: React.FC = () => {
   const { currentOrg } = useAuth();
 
   return (
-    <header className="h-16 bg-slate-900/80 backdrop-blur-md border-b border-slate-800 sticky top-0 z-20 px-8 flex items-center justify-between">
-      <div className="flex items-center gap-4 flex-1 max-w-md">
+    <header className="h-16 bg-slate-900/80 backdrop-blur-md border-b border-slate-800 sticky top-0 z-20 px-4 md:px-8 flex items-center justify-between">
+      <div className="hidden md:flex items-center gap-4 flex-1 max-w-md">
         <div className="relative w-full">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -24,7 +24,7 @@ export const Topbar: React.FC = () => {
           <span>Online • {currentOrg?.name || 'Workspace'}</span>
         </div>
 
-        <button className="p-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800 rounded-lg transition-colors relative">
+        <button disabled aria-label="Notificaciones" className="p-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800 rounded-lg transition-colors relative">
           <Bell className="w-4 h-4" />
           <span className="w-2 h-2 rounded-full bg-indigo-500 absolute top-2 right-2"></span>
         </button>

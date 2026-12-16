@@ -22,7 +22,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenNewOrgModal }) => {
   const navigate = useNavigate();
 
   return (
-    <aside className="w-64 bg-slate-900 border-r border-slate-800 flex flex-col justify-between h-screen fixed left-0 top-0 z-30 select-none">
+    <aside className="w-full md:w-64 bg-slate-900 border-r border-slate-800 flex flex-col justify-between md:h-screen md:fixed left-0 top-0 z-30 select-none">
       <div>
         {/* Brand Header */}
         <div className="h-16 px-5 flex items-center border-b border-slate-800 gap-3">

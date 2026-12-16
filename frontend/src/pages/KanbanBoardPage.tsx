@@ -192,11 +192,11 @@ export const KanbanBoardPage: React.FC = () => {
   const getPriorityBadge = (p: number) => {
     switch (p) {
       case 4:
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-red-500/20 text-red-400 border border-red-500/30">URGENTE</span>;
+        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-red-500/20 text-red-300 border border-red-500/30">URGENTE</span>;
       case 3:
         return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">ALTA</span>;
       case 2:
-        return <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-blue-500/20 text-blue-400 border border-blue-500/30">MEDIA</span>;
+        return <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-blue-500/20 text-blue-300 border border-blue-500/30">MEDIA</span>;
       default:
         return <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-700 text-slate-300">BAJA</span>;
     }
@@ -221,7 +221,7 @@ export const KanbanBoardPage: React.FC = () => {
       <div className="flex items-center justify-between pb-4 border-b border-slate-800">
         <div className="flex items-center gap-3">
           <Link
-            to="/projects"
+            to="/projects" aria-label="Volver a proyectos"
             className="p-2 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white rounded-lg transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -297,7 +297,7 @@ export const KanbanBoardPage: React.FC = () => {
                   className="bg-slate-850 hover:bg-slate-800 border border-slate-750/70 hover:border-indigo-500/50 rounded-lg p-3.5 shadow-sm transition-all cursor-pointer select-none group"
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-[11px] font-mono font-bold text-indigo-400">
+                    <span className="text-[11px] font-mono font-bold text-indigo-300">
                       {task.taskNumber}
                     </span>
                     {getPriorityBadge(task.priority)}
@@ -324,7 +324,7 @@ export const KanbanBoardPage: React.FC = () => {
                     </div>
 
                     {task.dueDate && (
-                      <div className="flex items-center gap-1 text-[10px] text-slate-500">
+                      <div className="flex items-center gap-1 text-[10px] text-slate-300">
                         <Clock className="w-3 h-3" />
                         <span>{new Date(task.dueDate).toLocaleDateString('es-ES', { month: 'short', day: 'numeric' })}</span>
                       </div>
@@ -371,7 +371,7 @@ export const KanbanBoardPage: React.FC = () => {
                 <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
                   Columna de Destino
                 </label>
-                <select
+                <select aria-label="Columna de la tarea"
                   value={selectedColumnId}
                   onChange={(e) => setSelectedColumnId(e.target.value)}
                   className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
@@ -388,7 +388,7 @@ export const KanbanBoardPage: React.FC = () => {
                 <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
                   Prioridad
                 </label>
-                <select
+                <select aria-label="Prioridad de la tarea"
                   value={taskPriority}
                   onChange={(e) => setTaskPriority(Number(e.target.value))}
                   className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
@@ -442,7 +442,7 @@ export const KanbanBoardPage: React.FC = () => {
               {/* Header */}
               <div className="flex items-center justify-between pb-4 border-b border-slate-800">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono font-bold text-sm text-indigo-400">
+                  <span className="font-mono font-bold text-sm text-indigo-300">
                     {activeTaskDetail.taskNumber}
                   </span>
                   {getPriorityBadge(activeTaskDetail.priority)}
@@ -450,7 +450,7 @@ export const KanbanBoardPage: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={handleDeleteTask}
-                    className="p-1.5 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-md transition-colors"
+                    className="p-1.5 text-slate-400 hover:text-red-300 hover:bg-red-500/10 rounded-md transition-colors"
                     title="Eliminar tarea"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -480,7 +480,7 @@ export const KanbanBoardPage: React.FC = () => {
               {/* Subtasks Section */}
               <div className="mt-6 pt-5 border-t border-slate-800">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300 mb-3 flex items-center gap-2">
-                  <CheckSquare className="w-4 h-4 text-indigo-400" />
+                  <CheckSquare className="w-4 h-4 text-indigo-300" />
                   <span>Subtareas ({activeTaskDetail.subtasks.filter(s => s.isCompleted).length}/{activeTaskDetail.subtasks.length})</span>
                 </h3>
 
@@ -497,7 +497,7 @@ export const KanbanBoardPage: React.FC = () => {
                         onChange={() => {}}
                         className="rounded border-slate-700 text-indigo-600 focus:ring-0 cursor-pointer"
                       />
-                      <span className={st.isCompleted ? 'line-through text-slate-500' : 'text-slate-200'}>
+                      <span className={st.isCompleted ? 'line-through text-slate-300' : 'text-slate-200'}>
                         {st.title}
                       </span>
                     </div>
@@ -524,7 +524,7 @@ export const KanbanBoardPage: React.FC = () => {
               {/* Comments Section */}
               <div className="mt-6 pt-5 border-t border-slate-800">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300 mb-3 flex items-center gap-2">
-                  <MessageSquare className="w-4 h-4 text-indigo-400" />
+                  <MessageSquare className="w-4 h-4 text-indigo-300" />
                   <span>Comentarios y Discusión</span>
                 </h3>
 
@@ -532,7 +532,7 @@ export const KanbanBoardPage: React.FC = () => {
                   {activeTaskDetail.comments.map((c) => (
                     <div key={c.id} className="p-3 bg-slate-950/60 border border-slate-800 rounded-lg text-xs">
                       <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1">
-                        <span className="font-semibold text-indigo-400">{c.userName}</span>
+                        <span className="font-semibold text-indigo-300">{c.userName}</span>
                         <span>{new Date(c.createdAtUtc).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}</span>
                       </div>
                       <p className="text-slate-200">{c.content}</p>
@@ -558,7 +558,7 @@ export const KanbanBoardPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="pt-4 border-t border-slate-800 text-[11px] text-slate-500 flex justify-between">
+            <div className="pt-4 border-t border-slate-800 text-[11px] text-slate-300 flex justify-between">
               <span>Creado por: {activeTaskDetail.createdBy.fullName}</span>
               <span>{new Date(activeTaskDetail.createdAtUtc).toLocaleDateString()}</span>
             </div>

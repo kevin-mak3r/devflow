@@ -84,7 +84,8 @@ public class ProjectService : IProjectService
 
     public async Task<ProjectDto> CreateProjectAsync(Guid userId, Guid orgId, CreateProjectDto dto)
     {
-        var isMember = await _db.OrganizationMembers.AnyAsync(m => m.OrganizationId == orgId && m.UserId == userId);
+        var isMember = await _db.OrganizationMembers.AnyAsync(m => m.OrganizationId == orgId && m.UserId == userId &&
+            (m.Role == OrganizationRole.Owner || m.Role == OrganizationRole.Admin || m.Role == OrganizationRole.Member));
         if (!isMember) throw new UnauthorizedAccessException("Acceso denegado a esta organización.");
 
         var key = dto.Key.Trim().ToUpper();

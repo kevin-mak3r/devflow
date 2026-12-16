@@ -100,6 +100,11 @@ public class OrganizationService : IOrganizationService
             throw new UnauthorizedAccessException("Solo administradores o dueños pueden agregar miembros.");
         }
 
+        if (!Enum.IsDefined(dto.Role) || dto.Role == OrganizationRole.Owner)
+            throw new ArgumentException("Rol de invitación no válido.");
+        if (dto.Role == OrganizationRole.Admin && currentMember.Role != OrganizationRole.Owner)
+            throw new UnauthorizedAccessException("Solo el propietario puede nombrar administradores.");
+
         var targetUser = await _db.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == dto.Email.ToLower());
         if (targetUser == null)
         {

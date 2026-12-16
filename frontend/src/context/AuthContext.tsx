@@ -42,10 +42,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const savedUser = localStorage.getItem('devflow_user');
 
     if (savedToken && savedUser) {
-      setToken(savedToken);
-      setUser(JSON.parse(savedUser));
+      try {
+        const parsed = JSON.parse(savedUser);
+        if (!parsed?.id) throw new Error("Sesión incompleta");
+        setUser(parsed);
+        setToken(savedToken);
+      } catch {
+        logout();
+        setIsLoading(false);
+        return;
+      }
       fetchOrgs().finally(() => setIsLoading(false));
     } else {
+      logout();
       setIsLoading(false);
     }
   }, []);

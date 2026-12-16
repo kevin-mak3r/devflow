@@ -25,6 +25,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       localStorage.removeItem('devflow_token');
       localStorage.removeItem('devflow_user');
+      localStorage.removeItem('devflow_current_org_id');
       if (window.location.pathname !== '/login') {
         window.location.href = '/login';
       }

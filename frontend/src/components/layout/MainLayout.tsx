@@ -39,9 +39,9 @@ export const MainLayout: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-950 flex flex-col">
       <Sidebar onOpenNewOrgModal={() => setIsNewOrgModalOpen(true)} />
-      <div className="pl-64 flex flex-col flex-1">
+      <div className="md:pl-64 min-w-0 flex flex-col flex-1">
         <Topbar />
-        <main className="flex-1 p-8">
+        <main className="flex-1 min-w-0 p-4 md:p-8">
           <Outlet />
         </main>
       </div>

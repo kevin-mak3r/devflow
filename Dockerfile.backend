@@ -17,11 +17,14 @@ WORKDIR /app/src/DevFlow.Api
 RUN dotnet publish -c Release -o /out
 
 # Runtime final liviano en ASP.NET Core 9 Alpine / Linux
-FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:9.0-alpine AS runtime
+RUN apk upgrade --no-cache && apk add --no-cache icu-libs icu-data-full tzdata
+ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
 WORKDIR /app
 COPY --from=build /out .
 
 ENV ASPNETCORE_URLS=http://+:5000
 EXPOSE 5000
 
+USER $APP_UID
 ENTRYPOINT ["dotnet", "DevFlow.Api.dll"]

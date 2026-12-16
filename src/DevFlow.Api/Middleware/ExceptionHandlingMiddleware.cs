@@ -35,7 +35,8 @@ public class ExceptionHandlingMiddleware
         switch (exception)
         {
             case UnauthorizedAccessException:
-                statusCode = HttpStatusCode.Unauthorized;
+                statusCode = context.User.Identity?.IsAuthenticated == true
+                    ? HttpStatusCode.Forbidden : HttpStatusCode.Unauthorized;
                 message = exception.Message;
                 break;
             case KeyNotFoundException:

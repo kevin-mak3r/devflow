@@ -1,50 +1,46 @@
-name: DevFlow CI/CD Pipeline
+name: DevFlow CI
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: [main, develop]
   pull_request:
-    branches: [ main ]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devflow-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  backend-build-test:
-    name: Build & Test Backend (.NET 9)
+  backend:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-
-      - name: Setup .NET SDK 9
-        uses: actions/setup-dotnet@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 9.0.x
-
-      - name: Restore dependencies
-        run: dotnet restore DevFlow.sln
-
-      - name: Build Solution
-        run: dotnet build DevFlow.sln --no-restore --configuration Release
-
-      - name: Run Unit Tests
-        run: dotnet test tests/DevFlow.UnitTests/DevFlow.UnitTests.csproj --no-build --configuration Release --verbosity normal
-
-      - name: Run Integration Tests
-        run: dotnet test tests/DevFlow.IntegrationTests/DevFlow.IntegrationTests.csproj --no-build --configuration Release --verbosity normal
-
-  frontend-build:
-    name: Build & Lint Frontend (React + Vite + TypeScript)
+      - run: dotnet restore DevFlow.sln
+      - run: dotnet build DevFlow.sln -c Release --no-restore
+      - run: dotnet test DevFlow.sln -c Release --no-build --collect:"XPlat Code Coverage"
+  frontend:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: frontend
     steps:
       - uses: actions/checkout@v4
-
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
-
-      - name: Install Frontend Dependencies
-        working-directory: ./frontend
-        run: npm ci
-
-      - name: Build Production Frontend
-        working-directory: ./frontend
-        run: npm run build
+      - run: npm ci
+      - run: npm run build
+      - run: npm run coverage
