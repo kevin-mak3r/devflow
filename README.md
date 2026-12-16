@@ -62,3 +62,9 @@ Para generar únicamente la demo con Node.js 22, ejecuta `npm ci` y `npm run bui
 - [Permisos y validaciones](docs/VALIDACION.md)
 - [Colección de Postman](postman/README.md)
 - [Preparación de Cloudflare Pages, Render y Neon](docs/ALOJAMIENTO.md)
+
+## Licencia
+
+El código propio de DevFlow se distribuye bajo la [licencia MIT](LICENSE). Las dependencias conservan sus licencias originales. Consulta los [avisos del frontend](THIRD_PARTY_NOTICES.txt) y los metadatos de cada paquete NuGet.
+
+Para comunicar problemas de seguridad, sigue la [guía de reporte privado](SECURITY.md).
