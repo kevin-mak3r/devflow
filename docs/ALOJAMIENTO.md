@@ -1,12 +1,12 @@
 # Alojamiento de DevFlow
 
-Estado de la fase 8 · Preparación local sin recursos nuevos. Ninguna configuración hace un despliegue desde la CI.
+Fase 9 · [Demo en Cloudflare Pages](https://devflow-kevin.pages.dev/demo) publicada por carga directa en devflow-kevin. La CI no publica cambios. La API y PostgreSQL siguen en local.
 
-## Opción recomendada para el portafolio
+## Compilación local para Pages
 
-Publicar únicamente los archivos estáticos de la demo cuando se autorice. Este modo no necesita credenciales, base de datos ni servidor de aplicación. Los cambios de un visitante se mantienen en la memoria de su pestaña y desaparecen al recargar.
+Para actualizar la demo, sube únicamente el contenido verificado de dist-demo. Este modo no necesita credenciales, base de datos ni servidor de aplicación. Los cambios de un visitante se mantienen en la memoria de su pestaña y desaparecen al recargar.
 
-| Campo de Cloudflare Pages | Valor previsto |
+| Campo de Cloudflare Pages | Valor |
 |---|---|
 | Directorio raíz | `frontend` |
 | Versión de Node | 22 |

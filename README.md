@@ -6,7 +6,9 @@ Organiza proyectos, asigna prioridades y sigue el avance de tareas en un tablero
 
 ## Probar en un minuto
 
-Con la aplicación local iniciada, [abrir la demo sin cuenta](http://127.0.0.1:5173/demo). El enlace apunta a tu propia máquina. No hay una URL pública en esta fase.
+**[Probar DevFlow sin cuenta](https://devflow-kevin.pages.dev/demo)** · [Recorrido de un minuto](docs/DEMO.md) · [Resultados de validación](docs/VALIDACION.md)
+
+La demo pública usa datos ficticios en memoria. Mueve una tarea a completadas y revisa el avance en el resumen. Recarga para empezar de nuevo. La API .NET y PostgreSQL se ejecutan solo en local.
 
 1. Abre el tablero de **Aplicación móvil** y elige una tarjeta de **En curso**.
 2. Marca una subtarea y cambia la columna a **Hecho**.

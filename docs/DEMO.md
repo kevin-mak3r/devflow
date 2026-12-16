@@ -1,6 +1,6 @@
 # Demo para reclutadores
 
-La ruta local [Abrir demostración](http://127.0.0.1:5173/demo) entra en Estudio Norte con una cuenta ficticia. También se puede entrar desde la pantalla de inicio de sesión. Para verla en otra computadora hay que ejecutar el proyecto allí o publicar el frontend en un paso posterior.
+[Abrir la demo pública](https://devflow-kevin.pages.dev/demo) para explorar Estudio Norte con una cuenta ficticia. También puedes [probarla en local](http://127.0.0.1:5173/demo) con el frontend iniciado.
 
 ## Recorrido de un minuto
 

@@ -1,4 +1,17 @@
-# Verificación local de DevFlow
+# Validación de DevFlow
+
+## Demo pública · 16 de diciembre de 2026
+
+[Versión evaluada](https://45b76931.devflow-kevin.pages.dev/demo) · Lighthouse 12.8.2 en Edge sobre la URL de producción. Una medición de laboratorio por perfil.
+
+| Perfil | Rendimiento | Accesibilidad | Buenas prácticas | LCP | Bloqueo total | CLS |
+|---|---|---|---|---|---|---|
+| Móvil | 92 | 100 | 100 | 1,7 s | 310 ms | 0 |
+| Escritorio | 100 | 100 | 100 | 0,5 s | 0 ms | 0 |
+
+Playwright y axe-core cubrieron ocho estados en vistas de 390 y 1366 px sin infracciones detectadas en las reglas WCAG 2.0 y 2.1 A y AA evaluadas. Se comprobó navegación con teclado, movimiento de tareas, comentarios, subtareas y reinicio al recargar. Queda pendiente una revisión manual con lector de pantalla.
+
+La política CSP bloquea conexiones de datos, formularios y marcos externos mediante connect-src, form-action y frame-ancestors en none. Permite estilos en línea. Durante el recorrido no se observaron peticiones de datos ni infracciones de CSP. La demo incluye noindex y sigue siendo accesible para quien tenga el enlace.
 
 ## Entornos y datos
 
